@@ -15,7 +15,6 @@ pubspec.lock
 # Plataformas generadas con `flutter create .`
 android/
 ios/
-web/
 windows/
 linux/
 macos/
