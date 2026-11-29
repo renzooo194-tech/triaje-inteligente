@@ -107,49 +107,209 @@ class _PantallaInicioState extends State<PantallaInicio> {
       child: Scaffold(
         body: Column(children: [
           _cabecera(context),
-          _banner(context),
-          Container(
-            color: Colores.fondo,
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                for (final x in _todas.where((x) => permit.contains(x.id)))
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: InkWell(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                      onTap: () => irA(x.id),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: sec == x.id ? Colors.white : const Color(0xFFE3E9F1),
-                          border: Border.all(color: Colores.linea),
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                        ),
-                        child: Row(children: [
-                          Icon(x.icono, size: 18, color: sec == x.id ? Colores.teal : Colores.tenue),
-                          const SizedBox(width: 6),
-                          Text(x.titulo, style: TextStyle(fontWeight: FontWeight.w700, color: sec == x.id ? Colores.navy : const Color(0xFF33415A))),
-                        ]),
-                      ),
-                    ),
-                  ),
-              ]),
+          
+_banner(context),
+Expanded(
+  child: LayoutBuilder(
+    builder: (context, constraints) {
+      final contenido = Container(
+        color: Colors.white,
+        width: double.infinity,
+        child: KeyedSubtree(
+          key: ValueKey(sec),
+          child: pagina,
+        ),
+      );
+
+      // Pantallas grandes: menú lateral.
+      if (constraints.maxWidth >= 850) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 245,
+              child: _menuLateral(permit, sec),
             ),
-          ),
-          Expanded(
-            child: Container(
-              color: Colors.white,
-              width: double.infinity,
-              child: KeyedSubtree(key: ValueKey(sec), child: pagina),
-            ),
-          ),
+            Expanded(child: contenido),
+          ],
+        );
+      }
+
+      // Pantallas pequeñas: navegación horizontal.
+      return Column(
+        children: [
+          _navegacionCompacta(permit, sec),
+          Expanded(child: contenido),
+        ],
+      );
+    },
+  ),
+),
+
+
         ]),
       ),
     );
   }
+
+Widget _menuLateral(List<String> permit, String sec) {
+  final secciones =
+      _todas.where((x) => permit.contains(x.id)).toList();
+
+  return Container(
+    color: const Color(0xFFF4F7FB),
+    padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(10, 4, 10, 14),
+          child: Text(
+            'MENÚ PRINCIPAL',
+            style: TextStyle(
+              color: Colores.tenue,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            itemCount: secciones.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: 5),
+            itemBuilder: (context, index) {
+              final x = secciones[index];
+              final seleccionado = sec == x.id;
+
+              return Material(
+                color: seleccionado
+                    ? Colores.navy
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => irA(x.id),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 13,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          x.icono,
+                          size: 20,
+                          color: seleccionado
+                              ? Colors.white
+                              : Colores.tenue,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            x.titulo,
+                            style: TextStyle(
+                              color: seleccionado
+                                  ? Colors.white
+                                  : Colores.texto,
+                              fontSize: 13,
+                              fontWeight: seleccionado
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (seleccionado)
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white,
+                            size: 19,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const Divider(color: Colores.linea),
+        const Padding(
+          padding: EdgeInsets.all(8),
+          child: Text(
+            'SISTEMA DE APOYO AL TRIAJE\nPrototipo académico APF3',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colores.tenue,
+              fontSize: 10,
+              height: 1.6,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _navegacionCompacta(List<String> permit, String sec) {
+  return Container(
+    color: Colores.fondo,
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final x in _todas.where(
+            (x) => permit.contains(x.id),
+          ))
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => irA(x.id),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sec == x.id
+                        ? Colors.white
+                        : const Color(0xFFE3E9F1),
+                    border: Border.all(color: Colores.linea),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        x.icono,
+                        size: 18,
+                        color: sec == x.id
+                            ? Colores.teal
+                            : Colores.tenue,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        x.titulo,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: sec == x.id
+                              ? Colores.navy
+                              : const Color(0xFF33415A),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
 
   Widget _chip(String t, {IconData? icono, Color? color, VoidCallback? onTap, String? tooltip}) {
     final w = Container(
