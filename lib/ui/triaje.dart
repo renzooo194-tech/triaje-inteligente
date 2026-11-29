@@ -47,7 +47,7 @@ class _PaginaTriajeState extends State<PaginaTriaje> {
                     Expanded(child: Text(x.id, style: const TextStyle(fontWeight: FontWeight.w800))),
                     InsigniaPrioridad(x.decision?.prior),
                   ]),
-                  Text('${x.edad != null ? '${x.edad} a?os' : '~${x.edadAprox} a?os'} ? ${x.sexo} ? lleg? ${hhmm(x.llegadaTs)}${x.estado == 'en_atencion' ? ' ? en ${x.topico}' : ''}', style: const TextStyle(color: Colores.tenue, fontSize: 12.5)),
+                  Text('${x.edad != null ? '${x.edad} años' : '~${x.edadAprox} años'} ? ${x.sexo} ? llegó ${hhmm(x.llegadaTs)}${x.estado == 'en_atencion' ? ' ? en ${x.topico}' : ''}', style: const TextStyle(color: Colores.tenue, fontSize: 12.5)),
                 ]),
               ),
             ),
@@ -97,7 +97,7 @@ class Pasos extends StatelessWidget {
   Widget build(BuildContext context) {
     final x = p;
     final actual = x == null ? 0 : (x.estado != 'registrado' ? 4 : (x.tieneClinico ? 3 : 2));
-    const nombres = ['Registro', 'Historia cl?nica', 'Motivo y signos', 'Sugerencia y decisi?n'];
+    const nombres = ['Registro', 'Historia clínica', 'Motivo y signos', 'Sugerencia y decisión'];
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(children: [
@@ -160,7 +160,7 @@ class _FormRegistroState extends State<FormRegistro> {
       case TipoDoc.dni:
         return _persona == null ? null : edadEn(_persona!.fnac, s.ahora);
       case TipoDoc.nn:
-        return null; // en NN el acompa?ante es opcional
+        return null; // en NN el acompañante es opcional
       default:
         final r = validarFechaNac(_fnac.text, s.ahora);
         return r.ok ? r.edad : null;
@@ -180,14 +180,14 @@ class _FormRegistroState extends State<FormRegistro> {
     } else {
       per = buscarPadron(r.valor!);
       if (per == null) {
-        e['dni'] = 'El DNI tiene un formato y d?gito verificador v?lidos, pero no figura en RENIEC (padr?n simulado). Revise el n?mero; si el paciente no puede identificarse, use ?Sin documento?.';
+        e['dni'] = 'El DNI tiene un formato y dígito verificador válidos, pero no figura en RENIEC (padrón simulado). Revise el número; si el paciente no puede identificarse, use ?Sin documento?.';
         s.registrarEvento('Consulta RENIEC sin resultado', detalle: 'Documento no encontrado');
       } else if (per.fallecido) {
-        e['dni'] = 'Este DNI corresponde a una persona registrada como fallecida en RENIEC (padr?n simulado). No se puede registrar: verifique la identidad del paciente.';
+        e['dni'] = 'Este DNI corresponde a una persona registrada como fallecida en RENIEC (padrón simulado). No se puede registrar: verifique la identidad del paciente.';
         s.registrarEvento('Consulta RENIEC: titular fallecido', detalle: 'Registro bloqueado');
         per = null;
       } else if (s.documentoActivo(TipoDoc.dni, per.dni)) {
-        e['dni'] = 'Este paciente ya tiene una atenci?n activa en sala. No se permite un registro duplicado.';
+        e['dni'] = 'Este paciente ya tiene una atención activa en sala. No se permite un registro duplicado.';
         per = null;
       }
     }
@@ -234,7 +234,7 @@ class _FormRegistroState extends State<FormRegistro> {
         if (_sexo == null) e['sexo'] = 'Seleccione el sexo.';
         final ea = validarEnteroRango(_edadAp.text, 0, 120, 'la edad aproximada');
         if (!ea.ok) e['edadAp'] = ea.mensaje!;
-        final se = validarTexto(_senas.text, 10, 200, 'las se?as particulares');
+        final se = validarTexto(_senas.text, 10, 200, 'las señas particulares');
         if (!se.ok) e['senas'] = se.mensaje!;
         sexo = _sexo;
         edadAprox = ea.valor;
@@ -247,7 +247,7 @@ class _FormRegistroState extends State<FormRegistro> {
         if (!n.ok) {
           e['num'] = n.mensaje!;
         } else if (s.documentoActivo(_tipo, n.valor!)) {
-          e['num'] = 'Este documento ya tiene una atenci?n activa en sala. No se permite un registro duplicado.';
+          e['num'] = 'Este documento ya tiene una atención activa en sala. No se permite un registro duplicado.';
         }
         if (_tipo == TipoDoc.pasaporte) {
           if (_nac == null) {
@@ -288,11 +288,11 @@ class _FormRegistroState extends State<FormRegistro> {
     final ed = _edad(s);
     final menor = ed != null && ed < 18;
     if (_acomp || menor) {
-      final an = validarNombre(_aNom.text, 'el nombre del acompa?ante');
+      final an = validarNombre(_aNom.text, 'el nombre del acompañante');
       if (!an.ok) {
         e['aNom'] = an.mensaje!;
       } else if (an.valor!.split(' ').length < 2) {
-        e['aNom'] = 'Ingrese nombre y apellido del acompa?ante (al menos dos palabras).';
+        e['aNom'] = 'Ingrese nombre y apellido del acompañante (al menos dos palabras).';
       }
       if (_aPar == null) e['aPar'] = 'Seleccione el parentesco.';
       final ac = validarCelular(_aCel.text);
@@ -306,7 +306,7 @@ class _FormRegistroState extends State<FormRegistro> {
     }
     _guardando = true;
     final p = s.registrar(tipo: _tipo, docNum: docNum, dv: dv, nombres: nombres, ap1: ap1, ap2: ap2, sexo: sexo!, fnac: fnac, edad: edad, edadAprox: edadAprox, seguro: seguro!, nacionalidad: nacionalidad, senas: senas, hc: hc, acompanante: acomp, llegada: _llegada!, llegadaTs: h.valor!);
-    aviso(context, 'Paciente ${p.id} registrado${hc != null ? ' ? historia cl?nica cargada' : ''}.');
+    aviso(context, 'Paciente ${p.id} registrado${hc != null ? ' ? historia clínica cargada' : ''}.');
     widget.onGuardado(p.id);
   }
 
@@ -341,7 +341,7 @@ class _FormRegistroState extends State<FormRegistro> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ResumenErrores(_e),
         Lista<TipoDoc>('Tipo de documento', requerido: true, valor: _tipo, opciones: TipoDoc.values, texto: tipoDocTexto,
-            ayuda: 'En emergencia no se niega la atenci?n por falta de documento: use ?Sin documento? si el paciente no puede identificarse.',
+            ayuda: 'En emergencia no se niega la atención por falta de documento: use ?Sin documento? si el paciente no puede identificarse.',
             alCambiar: (v) => setState(() {
                   _tipo = v ?? TipoDoc.dni;
                   _persona = null;
@@ -355,17 +355,17 @@ class _FormRegistroState extends State<FormRegistro> {
               _llegada = v;
               _e = Map.of(_e)..remove('llegada');
             })),
-        Campo(_hora, 'Hora de llegada (HH:MM)', requerido: true, error: _e['hora'], ayuda: 'No puede ser futura ni de hace m?s de 12 h.', teclado: TextInputType.datetime, formatos: [Formatos.hora, Formatos.largo(5)], alCambiar: (_) => _limpiarError('hora'),
+        Campo(_hora, 'Hora de llegada (HH:MM)', requerido: true, error: _e['hora'], ayuda: 'No puede ser futura ni de hace más de 12 h.', teclado: TextInputType.datetime, formatos: [Formatos.hora, Formatos.largo(5)], alCambiar: (_) => _limpiarError('hora'),
             sufijo: IconButton(tooltip: 'Elegir hora', icon: const Icon(Icons.schedule), onPressed: () => _elegirHora(s))),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('?Viene con acompa?ante?'),
-          subtitle: Text(menor ? 'Obligatorio: el paciente es menor de edad.' : 'Obligatorio si el paciente es menor de 18 a?os.', style: TextStyle(color: menor ? Colores.ambar : Colores.tenue)),
+          title: const Text('?Viene con acompañante?'),
+          subtitle: Text(menor ? 'Obligatorio: el paciente es menor de edad.' : 'Obligatorio si el paciente es menor de 18 años.', style: TextStyle(color: menor ? Colores.ambar : Colores.tenue)),
           value: _acomp || menor,
           onChanged: menor ? null : (v) => setState(() => _acomp = v),
         ),
         if (_acomp || menor) ...[
-          Campo(_aNom, 'Nombres y apellidos del acompa?ante', requerido: true, error: _e['aNom'], maxLength: 60, ayuda: 'Al menos nombre y apellido.', mayus: TextCapitalization.words, alCambiar: (_) => _limpiarError('aNom')),
+          Campo(_aNom, 'Nombres y apellidos del acompañante', requerido: true, error: _e['aNom'], maxLength: 60, ayuda: 'Al menos nombre y apellido.', mayus: TextCapitalization.words, alCambiar: (_) => _limpiarError('aNom')),
           Lista<String>('Parentesco', requerido: true, valor: _aPar, opciones: kParentescos, texto: (x) => x, error: _e['aPar'], alCambiar: (v) => setState(() {
                 _aPar = v;
                 _e = Map.of(_e)..remove('aPar');
@@ -392,7 +392,7 @@ class _FormRegistroState extends State<FormRegistro> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               flex: 3,
-              child: Campo(_dni, 'N?mero de DNI', requerido: true, error: _e['dni'], pista: '8 d?gitos', teclado: TextInputType.number, formatos: [Formatos.digitos, Formatos.largo(8)], alCambiar: (_) {
+              child: Campo(_dni, 'Número de DNI', requerido: true, error: _e['dni'], pista: '8 dígitos', teclado: TextInputType.number, formatos: [Formatos.digitos, Formatos.largo(8)], alCambiar: (_) {
                 setState(() {
                   _persona = null;
                   _confirmado = false;
@@ -403,7 +403,7 @@ class _FormRegistroState extends State<FormRegistro> {
             const SizedBox(width: 10),
             Expanded(
               flex: 2,
-              child: Campo(_dv, 'D?gito verificador', requerido: true, error: _e['dv'], pista: '0-9 o A-K', formatos: [Formatos.dv, Formatos.largo(1), Formatos.mayusculas], alCambiar: (_) {
+              child: Campo(_dv, 'Dígito verificador', requerido: true, error: _e['dv'], pista: '0-9 o A-K', formatos: [Formatos.dv, Formatos.largo(1), Formatos.mayusculas], alCambiar: (_) {
                 setState(() {
                   _persona = null;
                   _confirmado = false;
@@ -412,7 +412,7 @@ class _FormRegistroState extends State<FormRegistro> {
               }),
             ),
           ]),
-          const Text('El d?gito verificador es el car?cter que figura despu?s del guion en el DNI (por ejemplo, 45872316 - 3).', style: TextStyle(color: Colores.tenue, fontSize: 12)),
+          const Text('El dígito verificador es el carácter que figura después del guion en el DNI (por ejemplo, 45872316 - 3).', style: TextStyle(color: Colores.tenue, fontSize: 12)),
           const SizedBox(height: 8),
           Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: () => _verificar(s), icon: const Icon(Icons.verified_user_outlined), label: const Text('Verificar en RENIEC (simulado)'))),
           if (_persona != null) ...[
@@ -420,7 +420,7 @@ class _FormRegistroState extends State<FormRegistro> {
               TipoAviso.ok,
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('DNI verificado: ${_persona!.nombreCompleto}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                Text('${_persona!.sexo == 'F' ? 'Femenino' : 'Masculino'} ? ${edadEn(_persona!.fnac, s.ahora)} a?os'),
+                Text('${_persona!.sexo == 'F' ? 'Femenino' : 'Masculino'} ? ${edadEn(_persona!.fnac, s.ahora)} años'),
                 Text(_persona!.seguroActivo ? 'Seguro: asegurado activo' : 'Seguro: NO asegurado / inactivo. Se atiende la emergencia igualmente.', style: TextStyle(fontWeight: FontWeight.w700, color: _persona!.seguroActivo ? null : Colores.rojo)),
               ]),
             ),
@@ -440,18 +440,18 @@ class _FormRegistroState extends State<FormRegistro> {
     }
     if (_tipo == TipoDoc.nn) {
         return [
-          Aviso.texto(TipoAviso.info, 'Se generar? un c?digo temporal NN. La identidad se completar? cuando sea posible; no habr? historia cl?nica vinculada.'),
+          Aviso.texto(TipoAviso.info, 'Se generará un código temporal NN. La identidad se completará cuando sea posible; no habrá historia clínica vinculada.'),
           Lista<String>('Sexo', requerido: true, valor: _sexo, opciones: const ['M', 'F', 'Indeterminado'], texto: (x) => x, error: _e['sexo'], alCambiar: (v) => setState(() {
                 _sexo = v;
                 _e = Map.of(_e)..remove('sexo');
               })),
-          Campo(_edadAp, 'Edad aproximada (a?os)', requerido: true, error: _e['edadAp'], ayuda: 'Entero de 0 a 120.', teclado: TextInputType.number, formatos: [Formatos.digitos, Formatos.largo(3)], alCambiar: (_) => _limpiarError('edadAp')),
-          Campo(_senas, 'Se?as particulares y circunstancia', requerido: true, error: _e['senas'], lineas: 2, maxLength: 200, pista: 'Ej.: var?n delgado, polo azul, tra?do por serenazgo desde la v?a p?blica', alCambiar: (_) => _limpiarError('senas')),
+          Campo(_edadAp, 'Edad aproximada (años)', requerido: true, error: _e['edadAp'], ayuda: 'Entero de 0 a 120.', teclado: TextInputType.number, formatos: [Formatos.digitos, Formatos.largo(3)], alCambiar: (_) => _limpiarError('edadAp')),
+          Campo(_senas, 'Señas particulares y circunstancia', requerido: true, error: _e['senas'], lineas: 2, maxLength: 200, pista: 'Ej.: varón delgado, polo azul, traído por serenazgo desde la vía p?blica', alCambiar: (_) => _limpiarError('senas')),
         ];
     }
     final ce = _tipo == TipoDoc.ce;
         return [
-          Campo(_num, ce ? 'N?mero de carn? de extranjer?a' : 'N?mero de pasaporte', requerido: true, error: _e['num'], ayuda: ce ? '8 a 12 letras o n?meros.' : '6 a 12 letras o n?meros.', formatos: [Formatos.alfanum, Formatos.largo(12), Formatos.mayusculas], alCambiar: (_) => _limpiarError('num')),
+          Campo(_num, ce ? 'Número de carné de extranjer?a' : 'Número de pasaporte', requerido: true, error: _e['num'], ayuda: ce ? '8 a 12 letras o números.' : '6 a 12 letras o números.', formatos: [Formatos.alfanum, Formatos.largo(12), Formatos.mayusculas], alCambiar: (_) => _limpiarError('num')),
           if (!ce)
             Lista<String>('Nacionalidad', requerido: true, valor: _nac, opciones: kNacionalidades, texto: (x) => x, error: _e['nac'], alCambiar: (v) => setState(() {
                   _nac = v;
@@ -467,41 +467,41 @@ class _FormRegistroState extends State<FormRegistro> {
               })),
           Campo(_fnac, 'Fecha de nacimiento (DD/MM/AAAA)', requerido: true, error: _e['fnac'], pista: 'DD/MM/AAAA', teclado: TextInputType.datetime, formatos: [Formatos.fecha, Formatos.largo(10)], alCambiar: (_) => setState(() => _e = Map.of(_e)..remove('fnac')),
               sufijo: IconButton(tooltip: 'Elegir fecha', icon: const Icon(Icons.calendar_month), onPressed: () => _elegirFecha(s))),
-          Aviso.texto(TipoAviso.alerta, 'Documento extranjero: no se consulta RENIEC ni la historia cl?nica de EsSalud. Verifique los datos con el documento f?sico.'),
+          Aviso.texto(TipoAviso.alerta, 'Documento extranjero: no se consulta RENIEC ni la historia clínica de EsSalud. Verifique los datos con el documento físico.'),
         ];
   }
 }
 
-/* ======================= Historia cl?nica ======================= */
+/* ======================= Historia clínica ======================= */
 class TarjetaHistoria extends StatelessWidget {
   final HistoriaClinica? hc;
   final String? dni;
   final String? aviso;
   const TarjetaHistoria({super.key, this.hc, this.dni, this.aviso});
-  factory TarjetaHistoria.desdePadron(PersonaPadron p) => TarjetaHistoria(hc: p.hc, dni: p.dni, aviso: p.hc == null ? 'Sin historia cl?nica en EsSalud (no asegurado). Pregunte por alergias y antecedentes.' : null);
+  factory TarjetaHistoria.desdePadron(PersonaPadron p) => TarjetaHistoria(hc: p.hc, dni: p.dni, aviso: p.hc == null ? 'Sin historia clínica en EsSalud (no asegurado). Pregunte por alergias y antecedentes.' : null);
   factory TarjetaHistoria.de(Paciente p) {
-    if (p.tipo == TipoDoc.nn) return TarjetaHistoria(aviso: 'Paciente no identificado (${p.docNum}). Sin historia cl?nica vinculada. Se?as: ${p.senas ?? '?'}');
-    if (p.hc == null) return TarjetaHistoria(aviso: 'Sin historia cl?nica en EsSalud (${p.seguro}). Pregunte por alergias y antecedentes al paciente o acompa?ante.');
+    if (p.tipo == TipoDoc.nn) return TarjetaHistoria(aviso: 'Paciente no identificado (${p.docNum}). Sin historia clínica vinculada. Señas: ${p.senas ?? '?'}');
+    if (p.hc == null) return TarjetaHistoria(aviso: 'Sin historia clínica en EsSalud (${p.seguro}). Pregunte por alergias y antecedentes al paciente o acompañante.');
     return TarjetaHistoria(hc: p.hc, dni: p.dv == null ? p.docNum : '${p.docNum}-${p.dv}');
   }
   @override
   Widget build(BuildContext context) {
     final h = hc;
     return Tarjeta(
-      titulo: 'Historia cl?nica digital',
+      titulo: 'Historia clínica digital',
       accion: h == null ? null : const Text('? consultada', style: TextStyle(color: Colores.verde, fontWeight: FontWeight.w700, fontSize: 12)),
       child: h == null
-          ? Aviso.texto(TipoAviso.alerta, aviso ?? 'Sin historia cl?nica.')
+          ? Aviso.texto(TipoAviso.alerta, aviso ?? 'Sin historia clínica.')
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Wrap(spacing: 6, runSpacing: 6, children: [
-                if (h.diagnosticos.isEmpty) const Text('Sin diagn?sticos cr?nicos registrados.', style: TextStyle(color: Colores.tenue)),
+                if (h.diagnosticos.isEmpty) const Text('Sin diagnósticos crónicos registrados.', style: TextStyle(color: Colores.tenue)),
                 for (final d in h.diagnosticos) Chip(label: Text('${d.cod} ? ${d.nombre}'), visualDensity: VisualDensity.compact),
               ]),
               if (dni != null) KV('DNI (ficticio)', dni!),
               KV('Alergias', h.alergias.isEmpty ? 'Ninguna registrada' : h.alergias.join(', '), color: h.alergias.isEmpty ? null : Colores.rojo),
-              KV('Medicaci?n habitual', h.medicacion.isEmpty ? 'Ninguna' : h.medicacion.join(' ? ')),
+              KV('Medicación habitual', h.medicacion.isEmpty ? 'Ninguna' : h.medicacion.join(' ? ')),
               KV('Hospitalizaciones (12 meses)', '${h.hospAnio}'),
-              KV('?ltima emergencia', h.ultEmergDias == null ? 'Sin registro' : 'Hace ${h.ultEmergDias} d?as (${h.ultEmergMotivo})'),
+              KV('Última emergencia', h.ultEmergDias == null ? 'Sin registro' : 'Hace ${h.ultEmergDias} días (${h.ultEmergMotivo})'),
             ]),
     );
   }
@@ -520,11 +520,11 @@ class VistaPaciente extends StatelessWidget {
       titulo: 'Paciente ${p.id}',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (p.tipo != TipoDoc.nn) KV('Nombre', p.nombreCompleto),
-        KV('Edad / sexo', '${p.edad != null ? '${p.edad} a?os' : '~${p.edadAprox} a?os (aprox.)'} ? ${p.sexo}'),
+        KV('Edad / sexo', '${p.edad != null ? '${p.edad} años' : '~${p.edadAprox} años (aprox.)'} ? ${p.sexo}'),
         KV('Llegada', '${hhmm(p.llegadaTs)} (hace ${s.ahora.difference(p.llegadaTs).inMinutes} min) ? ${p.llegada}'),
         KV('Seguro', p.seguro, color: p.seguro == 'Activo' ? null : Colores.ambar),
-        if (p.acompanante != null) KV('Acompa?ante', '${p.acompanante!.nombre} (${p.acompanante!.parentesco}) ? ${p.acompanante!.celular}'),
-        KV('C?digo seud?nimo', p.seudo),
+        if (p.acompanante != null) KV('Acompañante', '${p.acompanante!.nombre} (${p.acompanante!.parentesco}) ? ${p.acompanante!.celular}'),
+        KV('Código seudónimo', p.seudo),
       ]),
     );
     final izquierda = <Widget>[datos];
@@ -537,10 +537,10 @@ class VistaPaciente extends StatelessWidget {
         child: TextButton.icon(
           style: TextButton.styleFrom(foregroundColor: Colores.rojo),
           onPressed: () async {
-            final m = await pedirTexto(context, 'Anular registro ${p.id}', 'Motivo de la anulaci?n', (t) {
+            final m = await pedirTexto(context, 'Anular registro ${p.id}', 'Motivo de la anulación', (t) {
               final r = validarTexto(t, 15, 200, 'el motivo');
               return r.ok ? null : r.mensaje;
-            }, descripcion: 'Solo para registros duplicados o con error. No se borra: queda en la auditor?a.', boton: 'Anular');
+            }, descripcion: 'Solo para registros duplicados o con error. No se borra: queda en la auditoría.', boton: 'Anular');
             if (m != null) {
               s.anular(p, m);
               onCerrar();
@@ -589,7 +589,7 @@ class VistaPaciente extends StatelessWidget {
     final esperando = s.ahora.difference(p.prioridadTs!).inMinutes;
     final lim = pr(d.prior).limiteMin;
     return Tarjeta(
-      titulo: 'Decisi?n registrada',
+      titulo: 'Decisión registrada',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           CajaPrioridad(d.prior, ancho: 130),
@@ -599,12 +599,12 @@ class VistaPaciente extends StatelessWidget {
               KV('Profesional', d.profesional),
               KV('Hora', '${hhmm(d.ts)} (${d.ts.difference(p.llegadaTs).inMinutes} min desde la llegada)'),
               KV('Modo', d.modo == 'sombra' ? 'Modo sombra' : 'Piloto asistido'),
-              KV('Sugerencia mostrada', d.sugeridaVisible == null ? 'No se mostr? (modo sombra)' : '${pr(d.sugeridaVisible!).romano} ${d.priorInicial == d.sugeridaVisible ? '(coincide)' : '(discrepancia)'}'),
+              KV('Sugerencia mostrada', d.sugeridaVisible == null ? 'No se mostró (modo sombra)' : '${pr(d.sugeridaVisible!).romano} ${d.priorInicial == d.sugeridaVisible ? '(coincide)' : '(discrepancia)'}'),
               if (d.motivoTxt != null) KV('Motivo del cambio', '${d.motivoCat}: ${d.motivoTxt}'),
             ]),
           ),
         ]),
-        if (p.estado == 'clasificado' && d.prior > 1 && esperando > lim) Aviso.texto(TipoAviso.alerta, 'Revaluar ahora: lleva $esperando min en espera desde su clasificaci?n; el tiempo de referencia para Prioridad ${pr(d.prior).romano} es $lim min.'),
+        if (p.estado == 'clasificado' && d.prior > 1 && esperando > lim) Aviso.texto(TipoAviso.alerta, 'Revaluar ahora: lleva $esperando min en espera desde su clasificación; el tiempo de referencia para Prioridad ${pr(d.prior).romano} es $lim min.'),
         if (p.revaloraciones.isNotEmpty) ...[
           const SizedBox(height: 8),
           const Text('Revaloraciones', style: TextStyle(fontWeight: FontWeight.w800, color: Colores.teal)),
@@ -625,7 +625,7 @@ class VistaPaciente extends StatelessWidget {
           FilledButton.icon(
             onPressed: libre == null ? null : () => enviarATopico(context, s, p),
             icon: const Icon(Icons.meeting_room_outlined),
-            label: Text(libre == null ? 'No hay t?picos libres' : 'Enviar a t?pico T${libre + 1}'),
+            label: Text(libre == null ? 'No hay tópicos libres' : 'Enviar a t?pico T${libre + 1}'),
           ),
         ]),
       );
@@ -634,7 +634,7 @@ class VistaPaciente extends StatelessWidget {
       return Tarjeta(
         titulo: 'Acciones',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('En atenci?n en ${p.topico} desde ${hhmm(p.inicioTs!)}.'),
+          Text('En atención en ${p.topico} desde ${hhmm(p.inicioTs!)}.'),
           const SizedBox(height: 8),
           FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: Colores.verde),
@@ -643,7 +643,7 @@ class VistaPaciente extends StatelessWidget {
               aviso(context, 'Atenci?n de ${p.id} finalizada; t?pico liberado.');
             },
             icon: const Icon(Icons.check),
-            label: const Text('Finalizar atenci?n y liberar t?pico'),
+            label: const Text('Finalizar atención y liberar t?pico'),
           ),
         ]),
       );
@@ -668,7 +668,7 @@ class VistaPaciente extends StatelessWidget {
                     nueva = v;
                     ePri = null;
                   })),
-              TextField(controller: ctrl, minLines: 2, maxLines: 4, maxLength: 300, decoration: InputDecoration(labelText: 'Motivo de la revaloraci?n *', helperText: 'Entre 15 y 300 caracteres.', errorText: eTxt)),
+              TextField(controller: ctrl, minLines: 2, maxLines: 4, maxLength: 300, decoration: InputDecoration(labelText: 'Motivo de la revaloración *', helperText: 'Entre 15 y 300 caracteres.', errorText: eTxt)),
             ]),
           ),
           actions: [
@@ -682,7 +682,7 @@ class VistaPaciente extends StatelessWidget {
                 });
                 if (nueva != null && r.ok) Navigator.pop(ctx, true);
               },
-              child: const Text('Guardar revaloraci?n'),
+              child: const Text('Guardar revaloración'),
             ),
           ],
         ),
@@ -695,11 +695,11 @@ class VistaPaciente extends StatelessWidget {
   }
 }
 
-/// Env?a al t?pico libre; si hay pacientes m?s urgentes esperando, pide confirmaci?n.
+/// Envía al t?pico libre; si hay pacientes más urgentes esperando, pide confirmaci?n.
 Future<void> enviarATopico(BuildContext context, AppState s, Paciente p) async {
   final urg = s.masUrgentesEsperando(p);
   if (urg.isNotEmpty) {
-    final ok = await confirmar(context, 'Hay pacientes m?s urgentes esperando', '${urg.map((e) => e.id).join(', ')} tiene(n) una prioridad m?s urgente que ${p.id}. ?Enviar igualmente a ${p.id}? Quedar? registrado en la auditor?a.');
+    final ok = await confirmar(context, 'Hay pacientes más urgentes esperando', '${urg.map((e) => e.id).join(', ')} tiene(n) una prioridad más urgente que ${p.id}. ?Enviar igualmente a ${p.id}? Quedar? registrado en la auditoría.');
     if (!ok) return;
   }
   s.enviarATopico(p);
@@ -773,7 +773,7 @@ class _FormClinicoState extends State<FormClinico> {
         noMed++;
         vit[d.id] = null;
         if (_nmMotivo[d.id] == null) {
-          e['v-${d.id}'] = '${d.nombre}: seleccione el motivo por el que no se midi?.';
+          e['v-${d.id}'] = '${d.nombre}: seleccione el motivo por el que no se midió.';
         } else {
           nm[d.id] = _nmMotivo[d.id]!;
         }
@@ -787,17 +787,17 @@ class _FormClinicoState extends State<FormClinico> {
         e['v-${d.id}'] = r.mensaje!;
       }
     }
-    if (noMed > 3) e['nm'] = 'Hay $noMed signos marcados como ?No medido?; el m?ximo es 3. Registre al menos ${kVitales.length - 3} signos.';
+    if (noMed > 3) e['nm'] = 'Hay $noMed signos marcados como ?No medido?; el máximo es 3. Registre al menos ${kVitales.length - 3} signos.';
     validarVitalesCruzado(vit).forEach((k, msg) => e.putIfAbsent('v-$k', () => msg));
     final crit = kVitales.any((d) => vit[d.id] != null && d.critico(vit[d.id]!));
-    if (crit && !_critOk) e['crit'] = 'Confirme que volvi? a medir los valores cr?ticos.';
+    if (crit && !_critOk) e['crit'] = 'Confirme que volvió a medir los valores críticos.';
     setState(() => _e = e);
     if (e.isNotEmpty) {
       aviso(context, 'Hay ${e.length} campo(s) por corregir.', error: true);
       return;
     }
     s.guardarClinico(widget.p, motivo: m.valor!, gestante: _pideGestante ? _gest : null, vit: vit, noMedido: nm, vitRaw: raw);
-    aviso(context, s.modoPiloto ? 'Sugerencia calculada.' : 'Datos guardados. Registre la decisi?n profesional (modo sombra).');
+    aviso(context, s.modoPiloto ? 'Sugerencia calculada.' : 'Datos guardados. Registre la decisión profesional (modo sombra).');
   }
 
   @override
@@ -811,20 +811,20 @@ class _FormClinicoState extends State<FormClinico> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ResumenErrores(_e),
         Campo(_motivo, 'Motivo de consulta (texto libre)', requerido: true, error: _e['motivo'], lineas: 3, maxLength: 500,
-            ayuda: 'M?nimo 10 caracteres y dos palabras. No escriba nombres ni n?meros de documento: se filtran antes de enviarse a la nube.',
+            ayuda: 'Mínimo 10 caracteres y dos palabras. No escriba nombres ni números de documento: se filtran antes de enviarse a la nube.',
             alCambiar: (_) => setState(() => _e = Map.of(_e)..remove('motivo'))),
         if (_motivo.text.trim().isNotEmpty) ...[
           Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            const Text('PLN ? t?rminos detectados:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-            if (terminos.isEmpty) const Text('ninguno (el texto se usar? igual)', style: TextStyle(color: Colores.tenue, fontSize: 12.5)),
+            const Text('PLN ? términos detectados:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+            if (terminos.isEmpty) const Text('ninguno (el texto se usará igual)', style: TextStyle(color: Colores.tenue, fontSize: 12.5)),
             for (final t in terminos) Chip(visualDensity: VisualDensity.compact, backgroundColor: Colores.menta, label: Text(t.grupo.categoria, style: const TextStyle(fontSize: 12))),
           ]),
           const SizedBox(height: 4),
-          Text('Texto seudonimizado que se enviar?a a la nube: ${filtrarTexto(_motivo.text, p.partesNombre)}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colores.tenue)),
+          Text('Texto seudonimizado que se enviaría a la nube: ${filtrarTexto(_motivo.text, p.partesNombre)}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colores.tenue)),
           const SizedBox(height: 10),
         ],
         if (_pideGestante)
-          Lista<String>('?Gestante?', requerido: true, valor: _gest, opciones: const ['No', 'S?', 'Desconoce'], texto: (x) => x, error: _e['gest'], alCambiar: (v) => setState(() {
+          Lista<String>('?Gestante?', requerido: true, valor: _gest, opciones: const ['No', 'Sí', 'Desconoce'], texto: (x) => x, error: _e['gest'], alCambiar: (v) => setState(() {
                 _gest = v;
                 _e = Map.of(_e)..remove('gest');
               })),
@@ -835,12 +835,12 @@ class _FormClinicoState extends State<FormClinico> {
           return Wrap(spacing: 10, runSpacing: 4, children: [for (final d in kVitales) SizedBox(width: w, child: _vital(d))]);
         }),
         if (_e['nm'] != null) Text(_e['nm']!, style: const TextStyle(color: Colores.rojo, fontSize: 12.5)),
-        const Text('Ingreso manual. Captura autom?tica con IoT: fase posterior. M?ximo 3 signos ?No medido?.', style: TextStyle(color: Colores.tenue, fontSize: 12)),
+        const Text('Ingreso manual. Captura automática con IoT: fase posterior. M?ximo 3 signos ?No medido?.', style: TextStyle(color: Colores.tenue, fontSize: 12)),
         if (crit.isNotEmpty)
           Aviso(
             TipoAviso.alerta,
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Valores cr?ticos: ${crit.map((d) => '${d.nombre} ${_v[d.id]!.text} ${d.unidad}').join(', ')}.', style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text('Valores críticos: ${crit.map((d) => '${d.nombre} ${_v[d.id]!.text} ${d.unidad}').join(', ')}.', style: const TextStyle(fontWeight: FontWeight.w700)),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
@@ -849,7 +849,7 @@ class _FormClinicoState extends State<FormClinico> {
                   _critOk = v ?? false;
                   _e = Map.of(_e)..remove('crit');
                 }),
-                title: const Text('Confirmo que volv? a medir y los valores cr?ticos son correctos.'),
+                title: const Text('Confirmo que volv? a medir y los valores críticos son correctos.'),
                 subtitle: _e['crit'] == null ? null : Text(_e['crit']!, style: const TextStyle(color: Colores.rojo)),
               ),
             ]),
@@ -860,7 +860,7 @@ class _FormClinicoState extends State<FormClinico> {
           child: FilledButton.icon(
             onPressed: s.rol == Rol.comite ? null : () => _guardar(s),
             icon: Icon(s.modoPiloto ? Icons.auto_awesome : Icons.arrow_forward),
-            label: Text(p.tieneClinico ? 'Actualizar datos cl?nicos' : (s.modoPiloto ? 'Obtener sugerencia del sistema' : 'Continuar a la decisi?n profesional')),
+            label: Text(p.tieneClinico ? 'Actualizar datos clínicos' : (s.modoPiloto ? 'Obtener sugerencia del sistema' : 'Continuar a la decisión profesional')),
           ),
         ),
       ]),
@@ -923,7 +923,7 @@ class _FormClinicoState extends State<FormClinico> {
   }
 }
 
-/* ======================= Paso 4: sugerencia y decisi?n ======================= */
+/* ======================= Paso 4: sugerencia y decisión ======================= */
 class PanelDecision extends StatefulWidget {
   final Paciente p;
   const PanelDecision({super.key, required this.p});
@@ -968,7 +968,7 @@ class _PanelDecisionState extends State<PanelDecision> {
     if (sug == null) {
       return Tarjeta(
         titulo: 'Sugerencia del sistema',
-        child: Aviso.texto(TipoAviso.alerta, 'La versi?n en producci?n cambi? despu?s de registrar los datos. Pulse ?Actualizar datos cl?nicos? para recalcular la sugerencia con la versi?n vigente.'),
+        child: Aviso.texto(TipoAviso.alerta, 'La versión en producci?n cambió después de registrar los datos. Pulse ?Actualizar datos clínicos? para recalcular la sugerencia con la versión vigente.'),
       );
     }
     final maxW = sug.contribuciones.fold<double>(1, (m, c) => c.peso.abs() > m ? c.peso.abs() : m);
@@ -981,7 +981,7 @@ class _PanelDecisionState extends State<PanelDecision> {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Riesgo estimado de desenlace cr?tico a 24 h (demostraci?n): ${fmt(sug.prob * 100, 1)} %', style: const TextStyle(fontSize: 13)),
+                Text('Riesgo estimado de desenlace cr?tico a 24 h (demostración): ${fmt(sug.prob * 100, 1)} %', style: const TextStyle(fontSize: 13)),
                 const SizedBox(height: 6),
                 ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: sug.prob, minHeight: 10, color: const Color(0xFFE65100), backgroundColor: const Color(0xFFE7EBF1))),
                 const SizedBox(height: 6),
@@ -990,7 +990,7 @@ class _PanelDecisionState extends State<PanelDecision> {
             ),
           ]),
           if (sug.reglas.isNotEmpty)
-            Aviso.texto(TipoAviso.alerta, 'Regla de seguridad cl?nica aplicada (no la decide el modelo): ${sug.reglas.map((r) => 'prioridad m?nima ${pr(r.minimo).romano} por ${r.motivo}').join('; ')}. El modelo por s? solo estimaba Prioridad ${pr(sug.prioridadModelo).romano}.'),
+            Aviso.texto(TipoAviso.alerta, 'Regla de seguridad clínica aplicada (no la decide el modelo): ${sug.reglas.map((r) => 'prioridad mínima ${pr(r.minimo).romano} por ${r.motivo}').join('; ')}. El modelo por s? solo estimaba Prioridad ${pr(sug.prioridadModelo).romano}.'),
           const SizedBox(height: 8),
           const Text('MOTIVOS DE LA SUGERENCIA', style: TextStyle(fontWeight: FontWeight.w800, color: Colores.teal, fontSize: 12.5, letterSpacing: 0.8)),
           const SizedBox(height: 6),
@@ -1014,11 +1014,11 @@ class _PanelDecisionState extends State<PanelDecision> {
                 Text('${c.peso > 0 ? '+' : ''}${fmt(c.peso)}', style: const TextStyle(color: Colores.tenue, fontSize: 12)),
               ]),
             ),
-          const Text('Valores = contribuci?n al logit (similar a SHAP). Pesos ilustrativos, no entrenados.', style: TextStyle(color: Colores.tenue, fontSize: 11.5)),
+          const Text('Valores = contribución al logit (similar a SHAP). Pesos ilustrativos, no entrenados.', style: TextStyle(color: Colores.tenue, fontSize: 11.5)),
         ]),
       ),
       Tarjeta(
-        titulo: 'Decisi?n del profesional',
+        titulo: 'Decisión del profesional',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ResumenErrores(_e),
           if (!_modificando)
@@ -1049,7 +1049,7 @@ class _PanelDecisionState extends State<PanelDecision> {
               Aviso(
                 TipoAviso.alerta,
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Est? asignando una prioridad menos urgente que la sugerida. Esto puede causar sub-triaje.', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const Text('Está asignando una prioridad menos urgente que la sugerida. Esto puede causar sub-triaje.', style: TextStyle(fontWeight: FontWeight.w700)),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
@@ -1058,7 +1058,7 @@ class _PanelDecisionState extends State<PanelDecision> {
                       _bajaOk = v ?? false;
                       _e = Map.of(_e)..remove('baja');
                     }),
-                    title: const Text('Confirmo que reevalu? al paciente y asumo la clasificaci?n menos urgente.'),
+                    title: const Text('Confirmo que reevalué al paciente y asumo la clasificación menos urgente.'),
                     subtitle: _e['baja'] == null ? null : Text(_e['baja']!, style: const TextStyle(color: Colores.rojo)),
                   ),
                 ]),
@@ -1072,7 +1072,7 @@ class _PanelDecisionState extends State<PanelDecision> {
             ]),
           ],
           const SizedBox(height: 6),
-          const Text('Cada decisi?n queda registrada para auditor?a con su usuario, hora y versi?n del modelo.', style: TextStyle(color: Colores.tenue, fontSize: 12)),
+          const Text('Cada decisión queda registrada para auditoría con su usuario, hora y versión del modelo.', style: TextStyle(color: Colores.tenue, fontSize: 12)),
         ]),
       ),
     ]);
@@ -1080,9 +1080,9 @@ class _PanelDecisionState extends State<PanelDecision> {
 
   Widget _sombra(AppState s) {
     return Tarjeta(
-      titulo: 'Decisi?n profesional (modo sombra)',
+      titulo: 'Decisión profesional (modo sombra)',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Aviso.texto(TipoAviso.info, 'No hay una versi?n aprobada en producci?n: la sugerencia del sistema est? oculta. Clasifique seg?n su criterio; el sistema guarda ambas para el comit? de modelo.'),
+        Aviso.texto(TipoAviso.info, 'No hay una versión aprobada en producci?n: la sugerencia del sistema est? oculta. Clasifique según su criterio; el sistema guarda ambas para el comité de modelo.'),
         Lista<int>('Prioridad asignada', requerido: true, valor: _nueva, opciones: const [1, 2, 3, 4], texto: (n) => '${pr(n).romano} ? ${pr(n).nombre}', error: _e['nueva'], alCambiar: (v) => setState(() {
               _nueva = v;
               _e = {};
@@ -1098,7 +1098,7 @@ class _PanelDecisionState extends State<PanelDecision> {
               s.decidir(widget.p, prior: _nueva!, aceptada: false);
               aviso(context, '${widget.p.id} clasificado como Prioridad ${pr(_nueva!).romano}.');
             },
-            child: const Text('Registrar decisi?n'),
+            child: const Text('Registrar decisión'),
           ),
         ),
       ]),

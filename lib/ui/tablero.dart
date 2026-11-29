@@ -44,22 +44,48 @@ class _PaginaTableroState extends State<PaginaTablero> {
     final o = s.ordenCola();
 
     
+
 Widget kpi(String et, String val, String nota, {Widget? extra}) {
-  final esPrincipal = et.contains('H1');
-  final color = esPrincipal ? Colores.teal : Colores.navy;
+  final esPacientes = et.contains('Pacientes');
+  final esH1 = et.contains('H1');
+  final esH2 = et.contains('H2');
+  final esH3 = et.contains('H3');
+
+  final color = esH1
+      ? Colores.teal
+      : esH2
+          ? Colores.verde
+          : esH3
+              ? const Color(0xFF7254A3)
+              : esPacientes
+                  ? Colores.navy
+                  : Colores.ambar;
+
+  final icono = esPacientes
+      ? Icons.groups_rounded
+      : esH1
+          ? Icons.timer_rounded
+          : esH2
+              ? Icons.verified_rounded
+              : esH3
+                  ? Icons.medical_services_rounded
+                  : Icons.lightbulb_rounded;
 
   return Container(
-    width: 230,
-    padding: const EdgeInsets.all(16),
+  constraints: const BoxConstraints(
+    minWidth: 190,
+    maxWidth: 260,
+  ),
+  padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colores.linea),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: Colores.linea.withValues(alpha: 0.7)),
       boxShadow: [
         BoxShadow(
-          color: Colores.navy.withOpacity(0.05),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
+          color: Colores.navy.withValues(alpha: 0.06),
+          blurRadius: 16,
+          offset: const Offset(0, 5),
         ),
       ],
     ),
@@ -75,51 +101,47 @@ Widget kpi(String et, String val, String nota, {Widget? extra}) {
                   fontSize: 11,
                   color: Colores.tenue,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.6,
                 ),
               ),
             ),
             Container(
-              padding: const EdgeInsets.all(7),
+              padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.10),
-                borderRadius: BorderRadius.circular(9),
+                color: color.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(
-                esPrincipal ? Icons.timer_outlined : Icons.analytics_outlined,
-                color: color,
-                size: 18,
-              ),
+              child: Icon(icono, color: color, size: 21),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 15),
         Text(
           val,
           style: TextStyle(
-            fontSize: 29,
+            fontSize: 30,
             fontWeight: FontWeight.w900,
             color: color,
+            letterSpacing: -0.7,
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 7),
         Text(
           nota,
           style: const TextStyle(
             color: Colores.tenue,
             fontSize: 11.5,
-            height: 1.4,
+            height: 1.45,
           ),
         ),
         if (extra != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           extra,
         ],
       ],
     ),
   );
 }
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -140,7 +162,7 @@ Widget kpi(String et, String val, String nota, {Widget? extra}) {
         const SizedBox(height: 14),
         Wrap(spacing: 14, runSpacing: 0, children: [
           SizedBox(
-            width: 460,
+            width: 520,
             child: Tarjeta(
               titulo: 'Pacientes en sala por prioridad',
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
