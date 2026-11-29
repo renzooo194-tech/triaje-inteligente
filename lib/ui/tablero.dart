@@ -43,17 +43,82 @@ class _PaginaTableroState extends State<PaginaTablero> {
     final mx = dist.fold<int>(1, (a, b) => b > a ? b : a);
     final o = s.ordenCola();
 
-    Widget kpi(String et, String val, String nota, {Widget? extra}) => Container(
-          width: 230,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(border: Border.all(color: Colores.linea), borderRadius: BorderRadius.circular(12)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(et.toUpperCase(), style: const TextStyle(fontSize: 11.5, color: Color(0xFF46536A), fontWeight: FontWeight.w700)),
-            Text(val, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colores.navy)),
-            Text(nota, style: const TextStyle(color: Colores.tenue, fontSize: 12)),
-            if (extra != null) extra,
-          ]),
-        );
+    
+Widget kpi(String et, String val, String nota, {Widget? extra}) {
+  final esPrincipal = et.contains('H1');
+  final color = esPrincipal ? Colores.teal : Colores.navy;
+
+  return Container(
+    width: 230,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colores.linea),
+      boxShadow: [
+        BoxShadow(
+          color: Colores.navy.withOpacity(0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                et.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Colores.tenue,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.10),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                esPrincipal ? Icons.timer_outlined : Icons.analytics_outlined,
+                color: color,
+                size: 18,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          val,
+          style: TextStyle(
+            fontSize: 29,
+            fontWeight: FontWeight.w900,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          nota,
+          style: const TextStyle(
+            color: Colores.tenue,
+            fontSize: 11.5,
+            height: 1.4,
+          ),
+        ),
+        if (extra != null) ...[
+          const SizedBox(height: 10),
+          extra,
+        ],
+      ],
+    ),
+  );
+}
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -79,22 +144,65 @@ class _PaginaTableroState extends State<PaginaTablero> {
             child: Tarjeta(
               titulo: 'Pacientes en sala por prioridad',
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(
-                  height: 150,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    for (var i = 0; i < 4; i++)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                            Text('${dist[i]}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                            Container(height: 3 + 100.0 * dist[i] / mx, decoration: BoxDecoration(color: pr(i + 1).color, borderRadius: const BorderRadius.vertical(top: Radius.circular(8)))),
-                            Text(pr(i + 1).romano),
-                          ]),
-                        ),
-                      ),
-                  ]),
+                
+SizedBox(
+  height: 175,
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (var i = 0; i < 4; i++)
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: pr(i + 1).color.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${dist[i]}',
+                    style: TextStyle(
+                      color: pr(i + 1).color,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 8),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 400),
+                  height: 8 + 105.0 * dist[i] / mx,
+                  decoration: BoxDecoration(
+                    color: pr(i + 1).color,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(9),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  pr(i + 1).romano,
+                  style: const TextStyle(
+                    color: Colores.navy,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ],
+  ),
+),
+
                 const SizedBox(height: 8),
                 Text('Decisiones menos urgentes que la sugerencia (posible sub-triaje): $bajo', style: const TextStyle(color: Colores.tenue)),
               ]),
